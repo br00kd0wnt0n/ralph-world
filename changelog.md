@@ -4,6 +4,36 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-11-12 — Subscribe pop-up now covers the nav
+
+**Problem:** the site nav (logo, links, basket, account) showed on top
+of the subscribe pop-up. There were two causes:
+- **Opened from the nav** (`?subscribe=1`, the default trigger): the
+  modal rendered inside `Nav`, so its `z-50` tied with the header and
+  lost to the nav bar's `z-[70]`.
+- **Opened from Lab, TV or Shop**: the modal rendered inside
+  `PageShift`, whose `relative z-10` traps everything in the page under
+  the nav, whatever z-index it has.
+
+With the pale pop-up themes (Ivory, Cream), the nav's white icons almost
+disappeared against the pop-up.
+
+**Fix:** `components/layout/SubscribeModal.tsx` now portals to
+`document.body`, as `ArticleOverlay` already does, at `z-[150]`. That is
+above the nav (`z-[70]`), the dropdowns and the article overlay
+(`z-[100]`), and below the cookie banner (`z-[200]`) and the cart drawer
+(`z-[300]`). No change at the call sites.
+
+**Verified locally:**
+- Desktop (1300px) and mobile (375px).
+- Every visible nav and header control hit-tests to the pop-up when
+  opened from the nav, and when opened from a locked Lab item.
+- The Ivory theme gives a pale background with a dark close button.
+- ✕ and Escape both close the pop-up.
+- tsc and lint are clean.
+
+---
+
 ## 2026-11-12 — Old Issue 9 shop link kept dropping ad tracking
 
 **Found in** the first 2 days of visit-counter data (10 Nov 21:15 to 12
@@ -148,7 +178,7 @@ derived from content.
 **Known, not changed:** the site nav draws on top of the subscribe
 pop-up. The default purple hides it, but the nav's white icons sit on
 the pale themes. This is existing layering, and the pop-up is still
-mostly placeholders.
+mostly placeholders. *(Fixed later the same day: see "Subscribe pop-up now covers the nav".)*
 
 ---
 

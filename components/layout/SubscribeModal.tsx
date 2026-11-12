@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { resolveSectionTheme } from '@/lib/section-themes'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
@@ -101,15 +102,20 @@ export default function SubscribeModal({
     router.push(`/join-ralph?${sp.toString()}`)
   }
 
-  if (!isOpen) return null
+  if (!isOpen || typeof document === 'undefined') return null
 
-  return (
+  // Portal to <body> so the modal escapes whatever stacking context it's
+  // rendered from: inside Nav it tied with the header (z-50) and lost to the
+  // nav bar (z-[70]); inside Lab/TV/Shop it was trapped under PageShift's
+  // z-10. z-[150] clears the nav, dropdowns and ArticleOverlay (z-100) while
+  // staying under the cookie banner (z-200) and cart drawer (z-300).
+  return createPortal(
     <div
       ref={trapRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="subscribe-modal-title"
-      className="fixed inset-0 z-50 overflow-y-auto"
+      className="fixed inset-0 z-[150] overflow-y-auto"
       style={{ backgroundColor: canvasBg, color: canvasText }}
     >
       {/* Close button */}
@@ -241,6 +247,7 @@ export default function SubscribeModal({
           {smallprint}
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

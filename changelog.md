@@ -4,6 +4,78 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-11-16 — First full week of Issue 9 visit data; dashboard updated
+
+**No code changes.** This is a reporting session using `page_visits`
+(`scripts/page-visits-report.sql`) and the database.
+
+**w/c 9 Nov visits** (counter live from Tue 10 Nov, 21:15): 211 views.
+- 154 internal;
+- 18 Meta organic;
+- 13 Meta paid;
+- 12 direct;
+- 11 "other" (ad scanners such as `storage.googleapis.com` and
+  `connect.themediatrust.com`, so not people);
+- 2 email;
+- 1 Google.
+
+200 excluding scanners.
+
+**The untagged "internal" traffic was ad clicks, and it stopped on 16
+Nov.**
+- Every internal view was a fresh page load at /issue9 (the counter
+  never saw a click-around visit) with `document.referrer` =
+  `ralph.world`, no UTMs, mostly in Facebook's in-app browser.
+- It continued at a similar rate after the 12 Nov `/shop/ralph-mag-9`
+  server redirect, so that fix didn't cover the route these clicks took.
+  The exact URL the old ads used was not identified: Railway keeps HTTP
+  logs only briefly, and no CMS content links to /issue9.
+- It dropped to about zero from 16 Nov, 10:00, exactly when tagged paid
+  visits began (Vicky updated the Meta ad URLs and UTMs; TikTok ads
+  started arriving tagged). By 16:00: 64 Meta paid and 27 TikTok paid.
+- The view counts for 12–16 Nov also include about 17 visits arriving
+  untagged via `shop.ralph.world`, the Shopify product link, likely
+  from Instagram product tags.
+
+**Cookie banner answer rate, a new finding.**
+- Last week, organic and other visitors who saw the banner: 46% chose
+  "Accept all" (22 of 48).
+- Paid visitors on 16 Nov: 3 of 77 (4%) accepted, 2 chose "Necessary
+  only", and 72 didn't answer.
+- So GA and the Meta pixel see about 1 in 20 paid visitors. UK buyers
+  who never answer reach Shopify checkout with no consent, so Meta isn't
+  sent their Purchase.
+- This is now the main limit on ad measurement. It needs a product and
+  legal decision (banner presentation versus relying on the counter and
+  Shopify reports). Not changed.
+
+**Ad name hygiene:** `utm_content` arrives in mixed forms, for example
+"RM09_Sales ad _static" and "RM09_Sales+ad+%E2%80%93+static".
+TikTok sends the ad ID (`__CID__`) rather than its name. Asked for
+`__CID_NAME__`, with names matching the dashboard's Ad log "Execution"
+column.
+
+**Dashboard** (Ralph Issue 9 Tracking, Tracking tab), w/c 9 Nov column
+updated by Claude on the user's request:
+- G6 registrations: 18 (excluding 1 team sign-up);
+- G10 from email: 2;
+- G15 new subscriptions: 3;
+- G16 subscription revenue: £21 (7 × £3, including 2 team renewals);
+- G17 active subscribers: 10 (2 team);
+- G59 Issue 9 page visits: 200.
+
+C59 now reads "Google Analytics to w/c 2 Nov; Ralph visit counter from
+w/c 9 Nov…", because the earlier weeks are GA figures and not like for
+like. The ad registration rows stay at 0 for w/c 9 Nov, since there were
+no tagged ad visits.
+
+**Flagged:** on the Ad log tab, the three w/c 9 Nov TikTok rows are exact
+copies of the w/c 2 Nov rows. Notes drafted for Dave (weekly numbers and
+the banner finding) and for Tom (the TikTok rows, `__CID_NAME__`,
+LinkedIn UTMs).
+
+---
+
 ## 2026-11-12 — Subscribe pop-up now covers the nav
 
 **Problem:** the site nav (logo, links, basket, account) showed on top

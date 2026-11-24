@@ -4,6 +4,112 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-11-24 — w/c 16 Nov visit report, dashboard update, ad names, Substack and prize questions
+
+**No code changes.** Reporting and advice only, from `page_visits`,
+`profiles`, `audit_log` and `stripe_events`.
+
+**Issue 9 page visits, w/c 16 Nov: 985**, excluding 4 "other" (scanners).
+Up from 200 the week before.
+- Paid: 919 (Meta 579, TikTok 336, other 4).
+- Organic: 38 (Meta 23, direct 12, Google 3).
+- Untagged "internal": 31, down from 154, so the ad-link leak is mostly
+  closed.
+- Busiest day: Thu 19 Nov, 195 paid visits. Weekends ran at about 100 a day.
+
+**By ad (`utm_content`)**
+
+| Platform | Ad | Visits |
+|---|---|---|
+| Meta | Static | 401 |
+| Meta | No context (new) | 100 |
+| Meta | Unboxing | 56 |
+| Meta | Inside from above | 8 |
+| TikTok | Inside stop motion | 100 |
+| TikTok | Unboxing | 96 |
+| TikTok | Inside from above | 57 |
+
+Still unnamed:
+- TikTok: 71 visits with the ad ID `1880849612183889`, 8 with no
+  `utm_content`, and 2 with the literal text `__CID_NAME__` (the macro
+  wasn't filled in).
+- Meta: 31 visits with the old hand-typed values ("New Sales ad" and
+  "RM09_Sales ad – static", sent pre-encoded).
+
+**Sign-ups and subscriptions, w/c 16 Nov**
+- Registrations: 9 external, 0 team, 1 unverified.
+  - 6 came via /join-ralph with no UTMs.
+  - 2 came via /issue9 with no UTMs.
+  - 1 came from a Facebook paid ad, the only one attributable to an ad.
+- Stripe: 2 new £3 subscriptions (Mon 16, Wed 18) and 1 renewal (Sun 22).
+  £9 in total.
+- Active paid profiles: 12, including 2 team accounts.
+
+**Cookie banner, paid visitors:**
+- Meta: 23% accepted all (118 of 510 who saw the banner), up from 4% on 16
+  Nov alone.
+- TikTok: 4 of 335 (1%).
+
+So GA and the TikTok pixel see almost none of the TikTok traffic. The visit
+counter is the only reliable count for it.
+
+**Dashboard** (Ralph Issue 9 Tracking, Tracking tab), filled by Claude on
+the user's request. Someone had inserted two "Other issues" rows, so the
+rows have shifted by 2 since 16 Nov.
+
+| Cell | Metric | Value |
+|---|---|---|
+| H6 | Registrations | 9 |
+| H10 | From email | 0 |
+| H17 | New subscriptions | 2 |
+| H18 | Subscription revenue | £9 |
+| H19 | Active subscribers | 12 |
+| H61 | Issue 9 page visits | 985 |
+
+- The calculated H62 (visit-to-registration rate) now reads 0.9%, against
+  9.0% the week before. Most of that drop is the denominator now counting
+  all paid traffic.
+- H7 (Meta registrations) still shows 0, because it comes from the Ad log,
+  which has no w/c 16 Nov rows yet. One tagged Facebook sign-up should be
+  counted there.
+
+**Ad naming note for Vicky (drafted, sent by the user):**
+- The names don't need to match the sheet exactly.
+- The real fixes: Meta URL parameters must use `{{ad.name}}` rather than
+  typed text, and TikTok should use `__CID_NAME__`.
+- Suggested consistent names with no apostrophes or dashes. Vicky has since
+  renamed the ads, and the new names are arriving.
+
+**Substack / Shopify Email (advice to Vicky):**
+- /subscribe is live, with no newsletter sign-up.
+- Shopify Email post-purchase automations only reach Shopify orders. £3
+  subscribers pay through Stripe. Keep the automations to
+  marketing-subscribed customers.
+- The Substack embed is fine in Shopify. On ralph.world, link to Substack
+  rather than embedding it: the CSP `frame-src` blocks it, and it may add
+  third-party cookies.
+- Before Substack goes live:
+  - The privacy policy still names Mailchimp and doesn't mention Substack.
+  - 15 profiles have `marketing_opt_in = true` (10 portal, 5 signup form).
+    They have never been synced, because `MAILCHIMP_DRY_RUN=true` and
+    `email_subscriptions` is empty. They need importing.
+  - The account-page opt-in toggle still targets Mailchimp.
+- Waiting on the user to confirm Substack as the newsletter tool and to
+  send its URL.
+
+**Competition prize question (Josh):** online membership is already free,
+so the prize would have to be the £3 subscription. Not possible yet:
+- Checkout has `allow_promotion_codes: false` (a v1 decision).
+- The CMS can't grant paid access.
+
+Suggested approach: enable promotion codes and use a single-use 100%-off
+Stripe code for N months. The winner would probably still need to enter a
+card, and the subscription renews at £3 unless cancelled, so the competition
+terms must say so. Not built; waiting on Josh for the prize length and the
+number of winners.
+
+---
+
 ## 2026-11-16 — First full week of Issue 9 visit data; dashboard updated
 
 **No code changes.** This is a reporting session using `page_visits`

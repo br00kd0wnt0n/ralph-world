@@ -467,6 +467,10 @@ export async function handleInvoicePaymentFailed(
  * checkout.session.completed already covered that case but the period
  * end update here is harmless overlap.
  */
+function formatPence(pence: number): string {
+  return `£${(pence / 100).toFixed(2)}`
+}
+
 export async function handleInvoicePaid(
   event: Stripe.Event
 ): Promise<HandlerResult> {
@@ -515,7 +519,9 @@ export async function handleInvoicePaid(
             periodEnd: periodEnd.toLocaleDateString('en-GB', {
               day: 'numeric', month: 'long', year: 'numeric',
             }),
-            amount: '£3.00',
+            amount: formatPence(invoice.amount_paid ?? 300),
+            // A 100%-off promotion code makes the first invoice £0.
+            free: invoice.amount_paid === 0,
             manageUrl: appUrl('/account'),
             // Which print issue they'll get first (joining between issues
             // left people guessing). Null → the section is left out.

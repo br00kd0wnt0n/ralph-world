@@ -23,22 +23,32 @@ interface Props {
   periodEnd: string
   /** Amount paid, e.g. "£3.00" */
   amount: string
+  /** True when a promotion code made the first payment £0 (e.g. a prize). */
+  free?: boolean
   /** URL for Stripe Customer Portal */
   manageUrl: string
   firstIssue?: ReceiptFirstIssue | null
 }
 
-export function SubscriptionReceipt({ recipientName, periodEnd, amount, manageUrl, firstIssue }: Props) {
+export function SubscriptionReceipt({ recipientName, periodEnd, amount, free, manageUrl, firstIssue }: Props) {
   const greeting = recipientName ? `Hi ${recipientName},` : 'Hi,'
   return (
     <EmailLayout preview="You're now a paid Ralph subscriber — thanks!">
       <Text style={styles.h1}>You&apos;re subscribed 🎉</Text>
       <hr style={styles.divider} />
       <Text style={styles.paragraph}>{greeting}</Text>
-      <Text style={styles.paragraph}>
-        Your Ralph subscription is now active. {amount}/month — next billing
-        date <strong>{periodEnd}</strong>.
-      </Text>
+      {free ? (
+        <Text style={styles.paragraph}>
+          Your Ralph subscription is now active, free of charge with your
+          code. You won&apos;t be charged while it lasts, and you can check
+          or cancel it any time from your account.
+        </Text>
+      ) : (
+        <Text style={styles.paragraph}>
+          Your Ralph subscription is now active. {amount}/month — next billing
+          date <strong>{periodEnd}</strong>.
+        </Text>
+      )}
       {firstIssue && <FirstIssueSection {...firstIssue} />}
       <Text style={styles.paragraph}>
         You now have full access to the quarterly print magazine, premium

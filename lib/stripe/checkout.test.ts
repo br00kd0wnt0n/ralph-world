@@ -76,7 +76,7 @@ describe('buildSubscriptionCheckoutParams — shape', () => {
     expect(params.subscription_data?.metadata).toEqual({ user_id: 'user-abc' })
   })
 
-  it('explicitly disables promotion codes (v1 policy)', () => {
+  it('allows promotion codes and only asks for a card when something is due', () => {
     const params = buildSubscriptionCheckoutParams({
       userId: 'u1',
       email: 'u@example.com',
@@ -85,7 +85,8 @@ describe('buildSubscriptionCheckoutParams — shape', () => {
       successUrl: 'https://x/y',
       cancelUrl: 'https://x/z',
     })
-    expect(params.allow_promotion_codes).toBe(false)
+    expect(params.allow_promotion_codes).toBe(true)
+    expect(params.payment_method_collection).toBe('if_required')
   })
 
   it('sets success_url + cancel_url verbatim', () => {

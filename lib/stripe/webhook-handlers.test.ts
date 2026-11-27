@@ -422,13 +422,14 @@ describe('handleInvoicePaid', () => {
         .mockReturnValueOnce(chain([{ id: 'user-new' }]))
         .mockReturnValueOnce(chain([{ email: 'new@example.com', displayName: 'Colin' }]))
     }
-    const invoice = (billing_reason: string) =>
+    const invoice = (billing_reason: string, extra: Record<string, unknown> = {}) =>
       asEvent({
         type: 'invoice.paid',
         data: {
           object: {
             customer: 'cus_new',
             billing_reason,
+            ...extra,
             lines: { data: [{ period: { end: 1_800_000_000 } }] },
           },
         },
@@ -468,6 +469,26 @@ describe('handleInvoicePaid', () => {
       await handleInvoicePaid(invoice('subscription_create'))
       expect(sendTemplateMock).toHaveBeenCalledTimes(1)
       expect(sendTemplateMock.mock.calls[0][0].props.firstIssue).toBeNull()
+    })
+
+    it('shows the amount actually paid', async () => {
+      stubUserThenContact()
+      stubUpdate()
+      firstIssueMock.mockResolvedValue(null)
+      await handleInvoicePaid(invoice('subscription_create', { amount_paid: 300 }))
+      const props = sendTemplateMock.mock.calls[0][0].props
+      expect(props.amount).toBe('£3.00')
+      expect(props.free).toBe(false)
+    })
+
+    it('marks the receipt free when a 100%-off code made it £0', async () => {
+      stubUserThenContact()
+      stubUpdate()
+      firstIssueMock.mockResolvedValue(null)
+      await handleInvoicePaid(invoice('subscription_create', { amount_paid: 0 }))
+      const props = sendTemplateMock.mock.calls[0][0].props
+      expect(props.amount).toBe('£0.00')
+      expect(props.free).toBe(true)
     })
 
     it('does not email on renewals', async () => {

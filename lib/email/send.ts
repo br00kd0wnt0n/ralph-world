@@ -70,6 +70,7 @@ const TEMPLATES = {
       recipientName?: string | null
       periodEnd: string
       amount: string
+      free?: boolean
       manageUrl: string
       firstIssue?: ReceiptFirstIssue | null
     }) => SubscriptionReceipt(props),
@@ -77,6 +78,7 @@ const TEMPLATES = {
     recipientName?: string | null
     periodEnd: string
     amount: string
+    free?: boolean
     manageUrl: string
     firstIssue?: ReceiptFirstIssue | null
   }>,

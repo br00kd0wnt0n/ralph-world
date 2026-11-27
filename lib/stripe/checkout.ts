@@ -63,8 +63,15 @@ export function buildSubscriptionCheckoutParams(
     },
     success_url: input.successUrl,
     cancel_url: input.cancelUrl,
-    // No promotion codes for v1 (arch doc §9 / phase-2-plan decision).
-    allow_promotion_codes: false,
+    // Promotion codes on (Nov 2026) so a competition winner can redeem a
+    // single-use 100%-off code made in the Stripe dashboard. Codes are
+    // only created by hand there; nothing on the site lists them.
+    allow_promotion_codes: true,
+    // Only ask for a card when something is due today. Normal £3 sign-ups
+    // still always pay by card; a 100%-off code lets the winner skip it.
+    // When the free months end with no card, the invoice fails and the
+    // usual payment-failed / subscription-deleted handling takes over.
+    payment_method_collection: 'if_required',
   }
 
   // Customer binding: prefer existing id, otherwise email bootstraps

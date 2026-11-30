@@ -4,7 +4,7 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
-## 2026-11-30 — w/c 23 Nov report, dashboard update, corrections to the 24 Nov entry
+## 2026-11-30 — w/c 23 Nov report, dashboard update and formula fixes, corrections to the 24 Nov entry
 
 **No code changes.** Reporting from `page_visits`, `profiles`, `audit_log`
 and `stripe_events`. Orders, revenue and ad spend are from the dashboard.
@@ -50,8 +50,9 @@ loads, not people.
   in the same minute, so event order may be the cause. They may also have
   missed the receipt email. Neither has been investigated.
 
-**Dashboard**, filled by Claude on the user's request. Only input cells
-were changed, and they were read back afterwards.
+**Dashboard inputs**, filled by Claude on the user's request and read back
+afterwards. Only input cells were changed in this step. The formula fixes
+below came later.
 
 | Cell | Metric | Value |
 |---|---|---|
@@ -66,19 +67,41 @@ were changed, and they were read back afterwards.
 
 H7 and I7 now calculate as 1 and 2, and I62 as 1.7%.
 
-**Dashboard formulas, not changed (for Dave):**
-- The Total column (J) still uses `SUM(D:H)`, which leaves out w/c 23 Nov,
-  in rows 6–10, 17–18, 25–27, 33–35, 41–43, 49–58 and 61. Rows 13–16 are
-  right. It needs to be `SUM(D:I)`.
-- I20:I22 (total revenue, average order value, return on ad spend) are
-  blank.
-- With the totals fixed: registrations 58 (shows 46), Meta registrations 5
-  (shows 3), subscription revenue £45 (shows £42), page visits 2,135 (shows
-  1,429) and return on ad spend about 0.20x (shows 0.24x).
-- TikTok's w/c 9 Nov Ad log rows still duplicate w/c 2 Nov, so TikTok spend
-  to date and total return on ad spend are uncertain.
-- Instagram and TikTok followers for w/c 23 Nov match the week before
-  exactly. Edie to check.
+**Dashboard formulas**, fixed by Claude later the same day on the user's
+request. The formulas and results were read back, with no errors.
+- The Total column (J) left out w/c 23 Nov. Changed `SUM(D:H)` to
+  `SUM(D:I)` in rows 6–10, 17–18, 25–27, 33–35, 41–43, 49–58, 61, 65 and
+  71. Rows 65 (Ralph comments/DMs) and 71 (emails sent) weren't on the
+  list given to the user first, but had the same problem. Their totals
+  didn't change (26 and 0). Rows 13–16 were already right.
+- I20:I22 were blank and now have formulas: total revenue £76.32, average
+  order value £9.17, return on ad spend 0.13x.
+
+| Total (column J) | Before | After |
+|---|---|---|
+| Registrations | 46 | 58 |
+| Registrations from Meta ads | 3 | 5 |
+| Subscription revenue | £42.00 | £45.00 |
+| Total revenue | £741.97 | £744.97 |
+| Meta spend | £1,810.16 | £2,172.25 |
+| TikTok spend | £777.94 | £987.97 |
+| Page visits | 1,429 | 2,135 |
+| Visit-to-registration rate | 3.2% | 2.7% |
+| Return on ad spend | 0.24x | 0.20x |
+
+When a new week is added just before Total, check that the totals include
+it and copy the formulas in rows 20–22 across.
+
+**Dashboard, still open**
+- TikTok's w/c 9 Nov Ad log rows still duplicate w/c 2 Nov. TikTok's
+  spend, impressions and clicks to date, and the 0.20x total return on ad
+  spend, are provisional until that's corrected.
+- Total revenue leaves out £145.30 from other issues, as it did before
+  the fix. Including it would make total return on ad spend about 0.24x.
+  It may be deliberate, so check with Dave. Not changed.
+- TikTok followers for w/c 23 Nov (846) match the week before exactly.
+  Edie to check. Instagram matched too at first, but now shows 8,979 (was
+  8,962). Claude didn't make that edit, and who did isn't known.
 
 **Corrections to the 24 Nov entry** (edited in place below)
 - Visits were 989, not 985. The 4 "other" visits were called scanners

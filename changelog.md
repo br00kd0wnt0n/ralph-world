@@ -4,6 +4,95 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-11-30 — w/c 23 Nov report, dashboard update, corrections to the 24 Nov entry
+
+**No code changes.** Reporting from `page_visits`, `profiles`, `audit_log`
+and `stripe_events`. Orders, revenue and ad spend are from the dashboard.
+
+**Issue 9 page visits, w/c 23 Nov: 706**, down 29% from 989. These are page
+loads, not people.
+- Paid: 660, down from 919 (Meta 441, TikTok 219).
+- Organic: 21 (Meta 14, direct 6, Google 1). Untagged "internal": 21.
+- Unfilled macros: 4 visits on 27 Nov from Instagram, with the literal text
+  `{{ad.name}}` and `{{site_source_name}}`. The counter marks them paid
+  (`utm_medium=paid_social`), but they're left out of the 660 because they
+  can't be confirmed as ad clicks. Vicky to check where that link is used.
+
+| Ad | Meta | TikTok |
+|---|---|---|
+| Static | 307 | 0 |
+| Inside stop motion | 0 | 97 |
+| Unboxing | 70 | 78 |
+| No context | 61 | 3 |
+| Inside from above | 3 | 40 |
+| No usable name | 0 | 1 |
+
+**Sign-ups, sales and spend**
+- Registrations: 12 external, 0 team. 2 came from the Meta Static ad and 10
+  came via /join-ralph with no UTMs. A 13th attributed sign-up has no
+  account now, so it isn't counted.
+- Stripe: 0 new subscriptions and 1 renewal, £3. 12 active at the end of
+  Sunday (2 team). One more joined on Mon 30 Nov, which falls in the next
+  week.
+- Issue 9 orders: 8 (17 the week before), £73.32.
+- Ad spend: £572.12 (£552.67 the week before). Cost per paid visit: £0.87
+  (was £0.60). Return on ad spend: 0.13x (was 0.25x).
+- The Ad log shows 0 orders from TikTok ads. Cookie acceptance among paid
+  visitors who saw the banner: Meta 93 of 378 (25%), TikTok 1 of 218. The
+  pixel may be missing TikTok sales, so check Shopify before deciding on
+  spend.
+
+**Not fixed**
+- `utm_source=th` (Threads) is stored as "other", not Meta. Check "other"
+  visits before leaving them out as scanners.
+- One paying subscriber has no `subscription_current_period_end`. Their
+  `invoice.paid` and `checkout.session.completed` events (18 Nov) arrived
+  in the same minute, so event order may be the cause. They may also have
+  missed the receipt email. Neither has been investigated.
+
+**Dashboard**, filled by Claude on the user's request. Only input cells
+were changed, and they were read back afterwards.
+
+| Cell | Metric | Value |
+|---|---|---|
+| Tracking I6 | Registrations | 12 |
+| Tracking I17 | New subscriptions | 0 |
+| Tracking I18 | Subscription revenue | £3 |
+| Tracking I19 | Active subscribers | 12 |
+| Tracking I61 | Issue 9 page visits | 706 (was 985, the w/c 16 Nov figure) |
+| Tracking H61 | Issue 9 page visits, w/c 16 Nov | 989 (was 985) |
+| Ad log G25 | Meta Static registrations, w/c 16 Nov | 1 |
+| Ad log G33 | Meta Static registrations, w/c 23 Nov | 2 |
+
+H7 and I7 now calculate as 1 and 2, and I62 as 1.7%.
+
+**Dashboard formulas, not changed (for Dave):**
+- The Total column (J) still uses `SUM(D:H)`, which leaves out w/c 23 Nov,
+  in rows 6–10, 17–18, 25–27, 33–35, 41–43, 49–58 and 61. Rows 13–16 are
+  right. It needs to be `SUM(D:I)`.
+- I20:I22 (total revenue, average order value, return on ad spend) are
+  blank.
+- With the totals fixed: registrations 58 (shows 46), Meta registrations 5
+  (shows 3), subscription revenue £45 (shows £42), page visits 2,135 (shows
+  1,429) and return on ad spend about 0.20x (shows 0.24x).
+- TikTok's w/c 9 Nov Ad log rows still duplicate w/c 2 Nov, so TikTok spend
+  to date and total return on ad spend are uncertain.
+- Instagram and TikTok followers for w/c 23 Nov match the week before
+  exactly. Edie to check.
+
+**Corrections to the 24 Nov entry** (edited in place below)
+- Visits were 989, not 985. The 4 "other" visits were called scanners
+  without being checked. 3 were tagged Threads ad clicks and 1 came from
+  Reddit.
+- The drop from 9.0% to 0.9% was wrongly put down to paid traffic only now
+  being counted. The counter already counted everyone, but w/c 9 Nov was a
+  part week.
+- 81 TikTok visits had no usable ad name (the report sent to the user said
+  "about 100"). For Meta it was 14, not 31, because 17 were also counted
+  under Static.
+
+---
+
 ## 2026-11-27 — Promotion codes at checkout (competition prize); Substack embed checked
 
 ### Promotion codes: ac2720b, live 27 Nov
@@ -74,10 +163,15 @@ Josh sent the embed code for `ralphworld.substack.com`.
 **No code changes.** Reporting and advice only, from `page_visits`,
 `profiles`, `audit_log` and `stripe_events`.
 
-**Issue 9 page visits, w/c 16 Nov: 985**, excluding 4 "other" (scanners).
-Up from 200 the week before.
-- Paid: 919 (Meta 579, TikTok 336, other 4).
-- Organic: 38 (Meta 23, direct 12, Google 3).
+**Corrected 30 Nov:** the visit total, the Meta/TikTok and ad breakdowns,
+and the explanation for the drop in H62. See the 30 Nov entry.
+
+**Issue 9 page visits, w/c 16 Nov: 989** (first reported as 985). The
+w/c 9 Nov figure of 200 is a part week: the counter started on Tue 10 Nov
+at 21:15.
+- Paid: 919 (Meta 583, TikTok 336). Meta includes 3 tagged Threads clicks
+  stored as "other", and 1 Meta-named ad visit stored as "internal".
+- Organic: 39 (Meta 23, direct 12, Google 3, Reddit 1).
 - Untagged "internal": 31, down from 154, so the ad-link leak is mostly
   closed.
 - Busiest day: Thu 19 Nov, 195 paid visits. Weekends ran at about 100 a day.
@@ -86,20 +180,25 @@ Up from 200 the week before.
 
 | Platform | Ad | Visits |
 |---|---|---|
-| Meta | Static | 401 |
-| Meta | No context (new) | 100 |
-| Meta | Unboxing | 56 |
+| Meta | Static | 403 |
+| Meta | No context (new) | 101 |
+| Meta | Unboxing | 57 |
+| Meta | "New Sales ad" (execution unknown) | 14 |
 | Meta | Inside from above | 8 |
 | TikTok | Inside stop motion | 100 |
 | TikTok | Unboxing | 96 |
 | TikTok | Inside from above | 57 |
+| TikTok | No context | 2 |
+| TikTok | No usable name | 81 |
 
-Still unnamed:
-- TikTok: 71 visits with the ad ID `1880849612183889`, 8 with no
+Still unnamed or badly formatted:
+- TikTok (81): 71 visits with the ad ID `1880849612183889`, 8 with no
   `utm_content`, and 2 with the literal text `__CID_NAME__` (the macro
   wasn't filled in).
-- Meta: 31 visits with the old hand-typed values ("New Sales ad" and
-  "RM09_Sales ad – static", sent pre-encoded).
+- Meta: 14 "New Sales ad" visits can't be matched to an execution. Another
+  17 arrived as pre-encoded "RM09_Sales ad – static" and are already
+  counted under Static. (The first report double-counted those 17 as
+  unnamed, giving 31.)
 
 **Sign-ups and subscriptions, w/c 16 Nov**
 - Registrations: 9 external, 0 team, 1 unverified.
@@ -129,14 +228,14 @@ rows have shifted by 2 since 16 Nov.
 | H17 | New subscriptions | 2 |
 | H18 | Subscription revenue | £9 |
 | H19 | Active subscribers | 12 |
-| H61 | Issue 9 page visits | 985 |
+| H61 | Issue 9 page visits | 985 (corrected to 989 on 30 Nov) |
 
-- The calculated H62 (visit-to-registration rate) now reads 0.9%, against
-  9.0% the week before. Most of that drop is the denominator now counting
-  all paid traffic.
-- H7 (Meta registrations) still shows 0, because it comes from the Ad log,
-  which has no w/c 16 Nov rows yet. One tagged Facebook sign-up should be
-  counted there.
+- The calculated H62 (visit-to-registration rate) reads 0.9%, against 9.0%
+  the week before. The two aren't comparable: the 200 visits are a part
+  week, but the 18 registrations cover the whole week, so 9.0% is too high.
+  The 200 already included 154 untagged visits.
+- H7 (Meta registrations) showed 0 because the Ad log had no w/c 16 Nov
+  rows. It has read 1 since 30 Nov, when the Facebook sign-up was added.
 
 **Ad naming note for Vicky (drafted, sent by the user):**
 - The names don't need to match the sheet exactly.

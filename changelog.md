@@ -4,6 +4,71 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-11-27 — Promotion codes at checkout (competition prize); Substack embed checked
+
+### Promotion codes: ac2720b, live 27 Nov
+**Why:** a competition prize of 12 months of the £3 subscription for one
+winner (Josh's question, length and winner count confirmed by Vicky).
+Checkout had promotion codes off, and the CMS can't grant paid access.
+
+- `lib/stripe/checkout.ts`
+  - `allow_promotion_codes: true`, reversing the v1 default in
+    `docs/phase-2-plan.md`. Everyone now sees the promotion code option at
+    the £3 checkout. Codes are only made by hand in the Stripe dashboard.
+  - `payment_method_collection: 'if_required'`. Normal £3 sign-ups still pay
+    by card. A 100%-off code should let the winner skip the card.
+- Subscription receipt email (`lib/stripe/webhook-handlers.ts`,
+  `lib/email/send.ts`, `components/emails/SubscriptionReceipt.tsx`)
+  - It always said "£3.00/month". It now uses `invoice.amount_paid`.
+  - When that is £0 (new `free` prop), it says the subscription is free with
+    their code and leaves out the next billing date.
+- A dashboard-created subscription was ruled out: the shipping address and
+  the Shopify address sync come from `checkout.session.completed`, which
+  only fires for Checkout.
+
+**Checks**
+- 309 tests pass (2 new, for the receipt amount and the free receipt; the
+  checkout test was updated). Type check clean.
+- No Stripe test keys locally, so there was no test-mode checkout.
+- First live checkout after the deploy (30 Nov, 15:45): Stripe recorded
+  `allow_promotion_codes: true` and `payment_method_collection:
+  if_required`. £3.00 was paid, and both webhook events were processed.
+- **Not tested:** redeeming a 100%-off code, checkout without a card, the
+  £0 receipt as sent, and what happens when the 12 months end. With no card
+  on file the first full-price invoice should fail and go through the
+  existing payment-failed / subscription-deleted handling. When it's
+  cancelled depends on the Stripe account's failed-payment settings, which
+  haven't been checked. The team note says it "ends on its own", so check
+  those settings before the competition terms are final. If the winner does
+  save a card, the subscription will renew at £3.
+
+**Still to do (in Stripe, by the team):** create the coupon (100% off,
+repeating, 12 months, subscription product only) and a promotion code
+(1 redemption, with an expiry date). Not created by Claude.
+
+**Reporting:** £0 invoices also arrive as `invoice.paid`, so sum
+`amount_paid` for subscription revenue. Don't count events × £3. The winner
+will count as `tier='paid'` in active subscribers.
+
+A note for the team was drafted (how the prize works, points for the terms).
+
+### Substack embed: checked, nothing changed on the site
+Josh sent the embed code for `ralphworld.substack.com`.
+- The quote marks had been turned into curly quotes, which breaks the
+  iframe. A clean copy was provided for Shopify.
+- `/embed` returns `ab_experiment_sampled` and `ab_testing_id` (both one
+  year) and Cloudflare's `__cf_bm` in its response, before any cookie
+  choice. Checked with curl, not in a browser.
+- Recommended for ralph.world: link to `ralphworld.substack.com/subscribe`
+  instead of embedding. An embed would also need a CSP `frame-src` change
+  and consent gating.
+- **Waiting on the user's go-ahead:** the privacy policy wording (Mailchimp
+  to Substack), newsletter links on /subscribe and the account page
+  (replacing the opt-in toggle), and a CSV of the 15 opted-in profiles,
+  minus team accounts, to import into Substack.
+
+---
+
 ## 2026-11-24 — w/c 16 Nov visit report, dashboard update, ad names, Substack and prize questions
 
 **No code changes.** Reporting and advice only, from `page_visits`,

@@ -4,6 +4,90 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-12-08 — Newsletter moves to Substack; privacy page updated; competition prize code
+
+**Newsletter link (37fd24c, live).** The newsletter is now on Substack
+(ralphworld.substack.com) and is sent twice a week by Josh. Vicky has
+turned Mailchimp off in Shopify. ralph.world's Mailchimp code was always in
+dry-run, so nothing was ever synced from the site.
+- `lib/newsletter.ts`: `NEWSLETTER_URL` and `newsletterHref(placement)`,
+  which adds `utm_source=ralph.world`, `utm_medium=website` and
+  `utm_content=subscribe|account`. It links to Substack instead of embedding
+  it, because CSP `frame-src` blocks the iframe and the embed would set
+  Substack cookies before consent.
+- /subscribe: a "The Ralph newsletter" section below the tier cards, shown
+  in every member state. Clicks send a `newsletter_click` event.
+- Account page (`PrivacyControls`): the marketing switch is replaced by a
+  "Get the newsletter on Substack" link. People who opted in on ralph.world
+  see "You asked for Ralph emails here before the newsletter moved to
+  Substack" and a Withdraw link, which POSTs `granted:false` to
+  `/api/account/marketing-opt-in`.
+- Tests: `lib/newsletter.test.ts` and `PrivacyControls.test.tsx`. 314 tests
+  pass; tsc and eslint are clean. Checked in preview at desktop and mobile
+  widths, and on the live /subscribe after the deploy.
+
+**Privacy page (production DB edit, `legal_pages` slug `privacy`).** Edited
+directly in the database, like the 10 Nov edit. `legal_policy_version` was
+not bumped, so the cookie banner doesn't ask everyone again. Last updated
+now shows 8 December 2026 (`last_updated_override`). The old text was kept
+in case it's needed.
+- Data table: the opt-in row is now "Newsletter opt-in flag + consent log
+  (if you opted in on ralph.world)". It says we record the request and add
+  the email address to our Substack list.
+- Processors and international transfers: Mailchimp replaced by Substack,
+  with a link to substack.com/privacy.
+- Withdrawing consent: unsubscribe link in any newsletter email, Withdraw
+  on the account page for ralph.world opt-ins, or "Cookie preferences" in
+  the footer.
+- The `/api/revalidate` call returned 400, but the live page already showed
+  the new text.
+
+**ralph.world opt-ins for Substack.** 11 external accounts have opted in
+(the "15" given before included 4 team accounts). All 11 have a consent log
+grant and none have withdrawn. They agreed to "the Ralph newsletter", so
+adding them to Substack is covered now that the privacy page names it. On
+8 Dec the 11 were exported to a local CSV (email and name only) for Josh to
+import. The list isn't stored in the repo.
+
+**Getting new sign-ups to Substack.** Substack has no API for adding
+subscribers.
+- People who use the link sign up on Substack themselves.
+- People who tick the box at Shopify checkout: Vicky exports them and Josh
+  imports them. The export should include only customers whose email
+  marketing status is "Subscribed".
+- Josh found that Substack refuses to manually add anyone who unsubscribed
+  from the publication. That doesn't cover Shopify or Mailchimp unsubscribes
+  or ralph.world withdrawals, so those must be left out of each export.
+- The ralph.world opt-in has never set Shopify email consent.
+- Vicky has added a "Join Ralph World" card linking to /subscribe to the
+  Shopify order confirmation email. People who unticked marketing at
+  checkout can't be sent marketing emails (PECR).
+
+**Not done yet**
+- After Josh's import, the account page Withdraw link still only updates
+  our database; it doesn't take anyone off Substack. Once the import is done,
+  change the account page wording to "use the unsubscribe link in any
+  newsletter email" and the privacy page's withdrawal line to match. Until
+  then, check for withdrawals before any further export.
+- Vicky's Shopify store privacy policy draft: name Ralph Creative Ltd, add a
+  line about adding opt-ins to Substack, remove the SMS section.
+- Check whether Substack's reports show the utm tags.
+
+**Competition prize (Stripe dashboard, 2 Dec, no code change).** Coupon
+"Competition prize – 12 months free print": 100% off for 12 months on the
+Ralph Magazine Subscription only. It has one promotion code, which can be
+used once and expires 5 Jan 2027. Vicky is sending the winner the code.
+Checkout already accepts promotion codes (ac2720b).
+- No card is needed at checkout. After 12 months the £3 charge fails, the
+  account drops to free straight away (`handleSubscriptionUpdated`), and
+  Stripe cancels the subscription after 15 days.
+- Not checked: whether the billing portal lets the winner add a card.
+  Redeeming a 100%-off code and the £0 receipt are untested.
+- Reporting: the winner counts as a paid subscriber with £0 invoices. Sum
+  `amount_paid`; don't count subscriptions × £3.
+
+---
+
 ## 2026-11-30 — w/c 23 Nov report, dashboard update and formula fixes, corrections to the 24 Nov entry
 
 **No code changes.** Reporting from `page_visits`, `profiles`, `audit_log`

@@ -207,7 +207,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             )}
           </Section>
 
-          {/* Privacy & data rights — Task 3.10. Marketing toggle, DSAR export,
+          {/* Privacy & data rights — Task 3.10. Newsletter link (Substack), DSAR export,
               account deletion. Replaces the previous view-only mailing
               preferences + 'email us to delete' link. */}
           <Section title="Privacy &amp; data">

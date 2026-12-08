@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { newsletterHref } from '@/lib/newsletter'
+import { trackEvent } from '@/lib/gtm-client-init'
 
 interface PrivacyControlsProps {
   initialMarketingOptIn: boolean
@@ -9,7 +11,11 @@ interface PrivacyControlsProps {
 /**
  * Member-portal privacy controls — Task 3.10.
  *
- * - Marketing newsletter toggle (POST /api/account/marketing-opt-in)
+ * - Ralph newsletter: a link to Substack, where the newsletter now lives.
+ *   Members who ticked the old ralph.world opt-in can still withdraw it
+ *   (POST /api/account/marketing-opt-in { granted: false }), so the stored
+ *   consent never outlives their wishes. There's no way to opt in here any
+ *   more: sign-up happens on Substack.
  * - Download my data button (GET /api/account/export — browser saves JSON)
  * - Delete account button with two-step confirmation
  *
@@ -28,26 +34,23 @@ export default function PrivacyControls({
   const [deletePending, startDelete] = useTransition()
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
-  async function toggleMarketing() {
+  async function withdrawMarketing() {
     if (marketingBusy) return
-    const next = !marketingOptIn
-    setMarketingOptIn(next) // optimistic
     setMarketingBusy(true)
     setMarketingError(null)
     try {
       const res = await fetch('/api/account/marketing-opt-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ granted: next }),
+        body: JSON.stringify({ granted: false }),
       })
       if (!res.ok) {
-        setMarketingOptIn(!next) // rollback
         setMarketingError('Could not save your preference. Try again.')
       } else {
+        setMarketingOptIn(false)
         setMarketingSavedAt(new Date())
       }
     } catch {
-      setMarketingOptIn(!next)
       setMarketingError('Network error. Try again.')
     } finally {
       setMarketingBusy(false)
@@ -80,41 +83,44 @@ export default function PrivacyControls({
 
   return (
     <div className="space-y-6">
-      {/* Marketing newsletter */}
+      {/* Ralph newsletter: on Substack, so this is a link out. */}
       <div>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-black light:text-white text-sm font-bold">
-              Ralph newsletter
-            </p>
-            <p className="text-black/70 light:text-white/70 text-xs font-semibold mt-0.5">
-              News, drops, and the occasional pun. Unsubscribe any time.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={marketingOptIn}
-            aria-label="Toggle Ralph newsletter"
-            onClick={toggleMarketing}
-            disabled={marketingBusy}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ralph-pink light:focus:ring-neutral-400 focus:ring-offset-2 focus:ring-offset-white ${
-              marketingOptIn ? 'bg-ralph-pink' : 'bg-black/25 light:bg-white/25'
-            } ${marketingBusy ? 'opacity-60' : ''}`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                marketingOptIn ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
-        <p className="text-xs font-semibold mt-2 min-h-[1rem]">
+        <p className="text-black light:text-white text-sm font-bold">Ralph newsletter</p>
+        <p className="text-black/70 light:text-white/70 text-xs font-semibold mt-0.5">
+          Pop culture in your inbox twice a week. It&apos;s on Substack, separate from your
+          Ralph account, so you sign up and unsubscribe there.
+        </p>
+        <a
+          href={newsletterHref('account')}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent('newsletter_click', { placement: 'account' })}
+          className="inline-block mt-2 text-sm font-bold text-ralph-pink underline hover:opacity-70 transition-opacity"
+        >
+          Get the newsletter on Substack
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+
+        {/* Only for members who ticked the old ralph.world opt-in. */}
+        {marketingOptIn && (
+          <p className="text-black/70 light:text-white/70 text-xs font-semibold mt-3">
+            You asked for Ralph emails here before the newsletter moved to Substack.{' '}
+            <button
+              type="button"
+              onClick={withdrawMarketing}
+              disabled={marketingBusy}
+              className="underline hover:text-ralph-pink transition-colors disabled:opacity-60"
+            >
+              Withdraw that request
+            </button>
+          </p>
+        )}
+        <p className="text-xs font-semibold mt-2 min-h-[1rem]" aria-live="polite">
           {marketingError ? (
             <span className="text-red-600">{marketingError}</span>
           ) : marketingSavedAt ? (
             <span className="text-black/60 light:text-white/60">
-              Saved{' '}
+              Withdrawn{' '}
               {marketingSavedAt.toLocaleTimeString('en-GB', {
                 hour: '2-digit',
                 minute: '2-digit',

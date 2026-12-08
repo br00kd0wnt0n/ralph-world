@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext'
 import Button from '@/components/ui/Button'
 import { withAttribution, type Attribution } from '@/lib/attribution'
 import { trackEvent } from '@/lib/gtm-client-init'
+import { newsletterHref } from '@/lib/newsletter'
 import type { LatestMagazine } from '@/lib/data/latest-magazine'
 import { SUBSCRIBE_COPY, type MemberState } from './copy'
 
@@ -36,6 +37,7 @@ export default function SubscribeClient({ latest, attribution }: Props) {
 
   const free = SUBSCRIBE_COPY.free
   const paid = SUBSCRIBE_COPY.paid
+  const newsletter = SUBSCRIBE_COPY.newsletter
 
   return (
     <motion.div variants={sectionPageVariants} initial="initial" animate="animate">
@@ -158,6 +160,29 @@ export default function SubscribeClient({ latest, attribution }: Props) {
                     <Button label="Your account" href="/account" minWidth={230} />
                   )
                 }
+              />
+            </div>
+
+            {/* Newsletter: everyone sees it, whatever their tier. */}
+            <div className="mt-12 md:mt-14 border-t-2 border-black light:border-white pt-8 md:pt-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5 md:gap-10 text-center md:text-left">
+              <div className="max-w-xl mx-auto md:mx-0">
+                <h2
+                  className="text-black light:text-white mb-2"
+                  style={{ ...gooper, fontSize: 26, lineHeight: 1.1 }}
+                >
+                  {newsletter.heading}
+                </h2>
+                <p className="text-body text-black light:text-white">{newsletter.body}</p>
+              </div>
+              <Button
+                label={newsletter.cta}
+                href={newsletterHref('subscribe')}
+                onClick={() =>
+                  trackEvent('newsletter_click', { placement: 'subscribe', state, ...attribution })
+                }
+                newTab
+                minWidth={230}
+                className="shrink-0 mx-auto md:mx-0"
               />
             </div>
 

@@ -40,4 +40,11 @@ export const SUBSCRIBE_COPY = {
     upgradeCta: 'Upgrade for £3 a month',
     smallprint: 'Billed monthly at £3. Includes VAT and postage. UK addresses only.',
   },
+  // Separate from both tiers: the newsletter is on Substack and needs no
+  // Ralph account. The link opens Substack's sign-up page in a new tab.
+  newsletter: {
+    heading: 'The Ralph newsletter',
+    body: 'Pop culture in your inbox twice a week. It’s free and you don’t need a Ralph account. You sign up on Substack.',
+    cta: 'Get the newsletter',
+  },
 } as const

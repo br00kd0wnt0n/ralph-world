@@ -4,6 +4,57 @@ All notable changes documented here, organised by session. Most recent on top.
 
 ---
 
+## 2026-12-11 — Members-only buttons go to /join-ralph; TV no longer flashes OFFLINE while loading; site styling sweep
+
+**Join buttons (012b52d, live).** "Sign up to read" on the magazine cover
+story opened `SubscribeModal`, a wireframe "JOIN RALPH" pop-up that was
+never finished (grey placeholder boxes labelled satellite, alien, ufo,
+mag cover and so on). It had gone live without a flag.
+- `SubscribeModal.tsx` is deleted. Members-only buttons now go to
+  /join-ralph instead.
+- `joinRalphHref({ signedIn, next })` in `lib/join-intent.ts`: guests go to
+  `/join-ralph?next=<path>`, signed-in users go straight to
+  `/api/account/upgrade` (Stripe checkout). `next` goes through
+  `parseReturnPath`, so only `/magazine/<slug>` is kept.
+- `hooks/useJoinRalph.ts` wraps it for client components. Used by
+  MagazineClient (the cover story passes its own path, so new members land
+  back on the article), EventsClient, RalphTVClient, LabClient and
+  ShopClient. Nav's `?subscribe=1` now redirects to /subscribe.
+- Fixes the `returnTo` vs `next=` mismatch: the old pop-up sent a param
+  /join-ralph never read.
+- Still to tidy: comments mentioning SubscribeModal in
+  `app/api/account/upgrade/route.ts`, `app/account/page.tsx`,
+  `SiteCopyContext.tsx` and `hooks/useFocusTrap.ts`; the CMS Site Copy
+  `subscribe_*` fields are now unused.
+
+**TV loading state (54617c3, live).** /tv showed OFFLINE for a moment
+before the stream started, for two reasons:
+- The TV set showed its offline screen until the first relay-status check
+  came back. `TVSet` now has a `loading` screen state: static with
+  "TUNING IN…".
+- `LivePlayer` showed OFFLINE while it fetched the stream address. New
+  `useRelayUrlState()` returns `{ url, loading }` (`useRelayUrl()` still
+  returns just the URL); the player shows "TUNING IN..." until it arrives.
+- `useLiveStatus` stayed loading forever if relay-status returned an
+  error. It now stops loading, so the TV settles on OFFLINE.
+- Tests: `components/tv/LivePlayer.test.tsx` (loading, offline, stream
+  found) and 3 `joinRalphHref` tests. 320 tests pass; tsc is clean.
+- Live check: TUNING IN at 0.0s, playing by 0.8s, no OFFLINE.
+
+**Styling sweep (live site, 1440px and 375px).** Checked for broken
+images, failed requests, horizontal scroll and placeholder text across the
+main pages, overlays, basket, mobile menu, cookie banner and 404. Nothing
+else broken. Not checked: /issue9 (writes `page_visits`), /account and
+signed-in states. Open:
+- /events says "Check below for the latest events" but lists none (last
+  event 6 Aug 2026). May be the date filter bug Josh is looking at.
+- On mobile the TV artwork is cut off at the edges, with a large white gap
+  above the footer. Needs a design look.
+- `FloatingCharacter`, `MagazineHero` and `EventsHero` are placeholder
+  components. Unused, but they must not go live without a flag.
+
+---
+
 ## 2026-12-08 — Newsletter moves to Substack; privacy page updated; competition prize code
 
 **Newsletter link (37fd24c, live).** The newsletter is now on Substack

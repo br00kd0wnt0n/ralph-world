@@ -8,7 +8,6 @@ import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { useMenu } from '@/context/MenuContext'
 import ThemeToggle from './ThemeToggle'
-import SubscribeModal from './SubscribeModal'
 
 const NAV_ITEMS = [
   { label: 'Ralph TV', href: '/tv', color: 'bg-ralph-yellow', underline: { src: '/imgs/underline_tv.svg', w: 144, h: 12 } },
@@ -54,22 +53,14 @@ export default function Nav() {
   const { user, tier } = useAuth()
   const { itemCount, openCart } = useCart()
   const { setOpen: setMobileOpen } = useMenu()
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
-
   // ?subscribe=1 (old /subscribe redirect target, still in some links) —
-  // pop the modal open on arrival.
-  // Without this the visitor lands on the (dark) homepage with a stray
-  // query flag and nothing appears to happen, which read to testers as a
-  // black-on-black page.
+  // send the visitor to the /subscribe page. Without this they land on the
+  // (dark) homepage with a stray query flag and nothing appears to happen.
   useEffect(() => {
     if (typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
     if (params.get('subscribe') === '1') {
-      setSubscribeOpen(true)
-      params.delete('subscribe')
-      const qs = params.toString()
-      const next = window.location.pathname + (qs ? `?${qs}` : '')
-      window.history.replaceState(null, '', next)
+      window.location.replace('/subscribe')
     }
   }, [pathname])
   const [scrollProgress, setScrollProgress] = useState(navState.progress)
@@ -650,10 +641,6 @@ export default function Nav() {
       {/* MobileMenu is rendered at the layout level (outside MenuFade) so it
           isn't faded out along with the nav when it opens. */}
 
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
-      />
     </>
   )
 }

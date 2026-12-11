@@ -7,7 +7,7 @@ import LabGrid from './LabGrid'
 import LabOverlay from './LabOverlay'
 import SpriteAnimation from '@/components/anim/SpriteAnimation'
 import SectionIntro from '@/components/layout/SectionIntro'
-import SubscribeModal from '@/components/layout/SubscribeModal'
+import { useJoinRalph } from '@/hooks/useJoinRalph'
 import {
   sectionContainerVariants,
   sectionBgVariants,
@@ -22,7 +22,7 @@ interface LabClientProps {
 }
 
 export default function LabClient({ items, copy }: LabClientProps) {
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  const joinRalph = useJoinRalph()
   const [openItem, setOpenItem] = useState<LabItem | null>(null)
   const [overlayOpen, setOverlayOpen] = useState(false)
   // < 1200px: drop the planet saucer 15px further down.
@@ -133,13 +133,8 @@ export default function LabClient({ items, copy }: LabClientProps) {
         onClose={closeOverlay}
         onSubscribe={() => {
           closeOverlay()
-          setSubscribeOpen(true)
+          joinRalph()
         }}
-      />
-
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
       />
     </motion.div>
   )

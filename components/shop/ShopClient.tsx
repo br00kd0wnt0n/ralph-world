@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import SectionIntro from '@/components/layout/SectionIntro'
 import ProductCard from './ProductCard'
 import ProductDetail from './ProductDetail'
-import SubscribeModal from '@/components/layout/SubscribeModal'
+import { useJoinRalph } from '@/hooks/useJoinRalph'
 import {
   sectionContainerVariants,
   sectionBgVariants,
@@ -69,7 +69,7 @@ export default function ShopClient({
   const [selectedProduct, setSelectedProduct] = useState<ShopifyProduct | null>(
     initialProduct ?? null,
   )
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  const joinRalph = useJoinRalph()
 
   const products = collections[activeCollection] ?? []
 
@@ -215,7 +215,7 @@ export default function ShopClient({
                   onBack={closeProduct}
                   onSubscribe={() => {
                     closeProduct()
-                    setSubscribeOpen(true)
+                    joinRalph()
                   }}
                   soldoutHeading={soldoutHeading}
                   soldoutBody={soldoutBody}
@@ -311,11 +311,6 @@ export default function ShopClient({
           </AnimatePresence>
         </motion.div>
       </section>
-
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
-      />
     </motion.div>
   )
 }

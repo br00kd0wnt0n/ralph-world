@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import TVSet from './TVSet'
-import SubscribeModal from '@/components/layout/SubscribeModal'
+import { useJoinRalph } from '@/hooks/useJoinRalph'
 import {
   sectionContainerVariants,
   sectionBgNoIntroVariants,
@@ -34,7 +33,7 @@ export default function RalphTVClient({
   previewEnabled,
   previewSeconds,
 }: RalphTVClientProps) {
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  const joinRalph = useJoinRalph()
 
   return (
     <motion.div
@@ -93,7 +92,7 @@ export default function RalphTVClient({
         >
           <div className="max-w-6xl mx-auto">
             <TVSet
-              onSubscribe={() => setSubscribeOpen(true)}
+              onSubscribe={() => joinRalph()}
               offlineLabel={offlineLabel}
               offlineMessage={offlineMessage}
               subscribeHeading={subscribeHeading}
@@ -105,10 +104,6 @@ export default function RalphTVClient({
         </motion.div>
       </section>
 
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
-      />
     </motion.div>
   )
 }

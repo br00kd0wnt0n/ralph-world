@@ -8,7 +8,7 @@ import CoverStory from './CoverStory'
 import CategoryTabs from './CategoryTabs'
 import ArticleGrid from './ArticleGrid'
 import ArticleOverlay from './ArticleOverlay'
-import SubscribeModal from '@/components/layout/SubscribeModal'
+import { useJoinRalph } from '@/hooks/useJoinRalph'
 import SpriteAnimation from '@/components/anim/SpriteAnimation'
 import MagBubbleCarousel from './MagBubbleCarousel'
 import type { ShopifyImage } from '@/lib/shopify/types'
@@ -49,7 +49,7 @@ export default function MagazineClient({
   }, [])
   const [overlayArticle, setOverlayArticle] = useState<ArticleFull | null>(null)
   const [overlayOpen, setOverlayOpen] = useState(false)
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  const joinRalph = useJoinRalph()
   // Comedy is the default active category on landing.
   const [activeCategory, setActiveCategory] = useState('comedy')
 
@@ -300,7 +300,9 @@ export default function MagazineClient({
               shopCalloutCta: null,
             }}
             onRead={openArticle}
-            onSubscribe={() => setSubscribeOpen(true)}
+            onSubscribe={() =>
+              joinRalph(coverStory ? `/magazine/${coverStory.slug}` : null)
+            }
           />
 
           <Suspense>
@@ -318,16 +320,6 @@ export default function MagazineClient({
         article={overlayArticle}
         isOpen={overlayOpen}
         onClose={closeArticle}
-      />
-
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
-        returnTo={
-          overlayArticle?.slug
-            ? `/magazine/${encodeURIComponent(overlayArticle.slug)}`
-            : '/magazine'
-        }
       />
 
       <MagBubbleCarousel

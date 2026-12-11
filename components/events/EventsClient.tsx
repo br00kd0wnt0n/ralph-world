@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import SectionIntro from '@/components/layout/SectionIntro'
 import MinglingCharacters from './MinglingCharacters'
-import SubscribeModal from '@/components/layout/SubscribeModal'
+import { useJoinRalph } from '@/hooks/useJoinRalph'
 import {
   sectionContainerVariants,
   sectionBgVariants,
@@ -21,7 +21,7 @@ interface EventsClientProps {
 }
 
 export default function EventsClient({ activeEvents = [], copy, initialShowSlug }: EventsClientProps) {
-  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  const joinRalph = useJoinRalph()
   const rootRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -195,16 +195,12 @@ export default function EventsClient({ activeEvents = [], copy, initialShowSlug 
         >
           <MinglingCharacters
             events={activeEvents}
-            onSubscribe={() => setSubscribeOpen(true)}
+            onSubscribe={() => joinRalph()}
             initialShowSlug={initialShowSlug}
           />
         </motion.div>
       </section>
 
-      <SubscribeModal
-        isOpen={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
-      />
     </motion.div>
   )
 }

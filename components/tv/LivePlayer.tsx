@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useHls } from '@/hooks/useHls'
-import { useRelayUrl } from '@/hooks/useRelayUrl'
+import { useRelayUrlState } from '@/hooks/useRelayUrl'
 import SpeakerIcon from './SpeakerIcon'
 import { TV_ERROR_EVENT, TV_VIDEO_ATTR } from '@/hooks/useTvTracking'
 
@@ -52,8 +52,10 @@ export default function LivePlayer({
   // Railway rebuild that didn't have the var set. Runtime fetch means
   // env changes take effect without a rebuild and null returns are
   // observable via network log rather than silent-black.
-  const runtimeRelayUrl = useRelayUrl()
+  const { url: runtimeRelayUrl, loading: relayUrlLoading } = useRelayUrlState()
   const streamUrl = relayUrl ?? runtimeRelayUrl
+  // Still fetching the stream address: show "tuning in", not OFFLINE.
+  const waitingForUrl = !relayUrl && relayUrlLoading
   const { videoRef, isReady, error } = useHls(streamUrl)
   // Muted starts true because browsers block unmuted autoplay. The hover
   // button flips it; on the desktop set the parent controls mute (mutedProp)
@@ -132,6 +134,14 @@ export default function LivePlayer({
     }
     if (onMutedChange) onMutedChange(next)
     else setInternalMuted(next)
+  }
+
+  if (waitingForUrl) {
+    return (
+      <div className={`w-full h-full bg-black flex items-center justify-center ${className}`}>
+        <div className="text-white/50 text-xs tracking-widest">TUNING IN...</div>
+      </div>
+    )
   }
 
   // No stream URL or error: offline fallback

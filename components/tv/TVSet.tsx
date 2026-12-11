@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import * as Sentry from '@sentry/nextjs'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLiveStatus } from '@/hooks/useLiveStatus'
+import TVStatic from './TVStatic'
 import { useAuth } from '@/context/AuthContext'
 import { screenStateVariants } from '@/lib/animation/tv'
 import LivePlayer from './LivePlayer'
@@ -50,7 +51,7 @@ export default function TVSet({
   previewSeconds = 600,
 }: TVSetProps) {
   const { user } = useAuth()
-  const { isLive } = useLiveStatus()
+  const { isLive, isLoading: statusLoading } = useLiveStatus()
   const [overlay, setOverlay] = useState<TVOverlayState>('none')
   const [previewExpired, setPreviewExpired] = useState(false)
   const [previewSecondsLeft, setPreviewSecondsLeft] = useState(previewSeconds)
@@ -399,11 +400,15 @@ export default function TVSet({
   // When previewEnabled is false, guests watch freely with no expiry.
   // When previewEnabled is true, guests are gated once previewExpired flips.
   const gateActive = previewEnabled && isGuest && previewExpired
-  let screenState: 'live' | 'subscribe-gate' | 'offline' = 'offline'
+  // 'loading' covers the first status check, so the screen doesn't flash
+  // OFFLINE / "Tune in later" before we know whether the stream is up.
+  let screenState: 'live' | 'subscribe-gate' | 'offline' | 'loading' = 'offline'
   if (isLive && !gateActive) {
     screenState = 'live'
   } else if (isLive && gateActive) {
     screenState = 'subscribe-gate'
+  } else if (statusLoading) {
+    screenState = 'loading'
   }
 
   // ── Analytics (anonymous, see lib/analytics/tv-tracker.ts) ──
@@ -549,6 +554,24 @@ export default function TVSet({
                   heading={subscribeHeading}
                   body={subscribeBody}
                 />
+              </div>
+            )}
+
+            {/* Still checking whether the stream is up: static, not OFFLINE. */}
+            {screenState === 'loading' && (
+              <div className="absolute inset-0 bg-black" role="status">
+                <div className="absolute inset-0">
+                  <TVStatic />
+                </div>
+                <div className="absolute inset-0 bg-black/40" />
+                <div className="relative z-10 h-full flex items-center justify-center">
+                  <div
+                    className="text-white text-xl md:text-2xl tracking-widest font-mono font-bold animate-pulse"
+                    style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}
+                  >
+                    TUNING IN…
+                  </div>
+                </div>
               </div>
             )}
 

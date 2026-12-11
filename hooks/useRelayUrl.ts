@@ -15,7 +15,16 @@ import { useEffect, useState } from 'react'
  * offline / loading state while it's null.
  */
 export function useRelayUrl(): string | null {
+  return useRelayUrlState().url
+}
+
+/**
+ * Same fetch, plus `loading` (true until it resolves either way), so a
+ * player can show "tuning in" rather than "offline" while it waits.
+ */
+export function useRelayUrlState(): { url: string | null; loading: boolean } {
   const [url, setUrl] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let mounted = true
@@ -27,10 +36,13 @@ export function useRelayUrl(): string | null {
       .catch(() => {
         // Silent — consumer already handles null as "no stream URL".
       })
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
     return () => {
       mounted = false
     }
   }, [])
 
-  return url
+  return { url, loading }
 }

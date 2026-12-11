@@ -18,7 +18,11 @@ export function useLiveStatus() {
     async function fetchStatus() {
       try {
         const res = await fetch('/api/broadcaster/relay-status')
-        if (!res.ok) return
+        if (!res.ok) {
+          // Stop "loading" so the TV shows offline instead of tuning in forever.
+          if (mounted) setIsLoading(false)
+          return
+        }
         const data = await res.json()
         if (mounted) {
           setStatus(data)
